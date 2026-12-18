@@ -1,0 +1,124 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ORGANIZER
+  ADMIN
+}
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+model User {
+  id       String @id @default(cuid())
+  email    String @unique
+  password String
+  name     String
+  role     Role  @default(CUSTOMER)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  events   Event[]
+  holds    SeatHold[]
+  bookings Booking[] 
+
+  @@map("users")
+}
+
+
+
+model Venue{
+  id String @id @default(cuid())
+  name String
+  address String
+  city String
+  
+  capacity Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  events Event[]
+  seats  Seat[] 
+  
+  @@map("venues")
+}
+
+model Event{
+  id String @id @default(cuid())
+  title String
+  description String
+  startTime DateTime
+  endTime DateTime
+  venueId String
+  organizerId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  venue Venue @relation(fields: [venueId], references: [id])
+  organizer User @relation(fields: [organizerId], references: [id])
+  holds    SeatHold[]
+  bookings Booking[]
+  @@map("events")
+}
+  
+model Seat{
+  id String @id @default(cuid())
+  venueId String
+  section String
+  row String
+  seatNumber Int
+  createdAt DateTime @default(now())
+  
+  venue      Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  @@unique([venueId, section, row, seatNumber])
+  holds    SeatHold[]
+  bookings Booking[]  
+  @@map("seats")
+}
+
+model SeatHold {
+  id        String   @id @default(cuid())
+  eventId   String
+  seatId    String
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  seat      Seat     @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, seatId])
+  @@map("seat_holds")
+}
+
+model Booking {
+  id             String        @id @default(cuid())
+  eventId        String
+  seatId         String
+  userId         String
+  status         BookingStatus @default(CONFIRMED)
+  idempotencyKey String?       @unique
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  event          Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  seat           Seat          @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, seatId])
+  @@map("bookings")
+}
