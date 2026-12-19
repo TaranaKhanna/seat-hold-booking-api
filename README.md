@@ -1,11 +1,8 @@
-# 🎟️ High-Concurrency Event Ticket Booking Backend API
+# atomic-seat-booking-backend
 
 A production-style modular monolith REST API built with **Node.js, TypeScript, Express, PostgreSQL, Prisma 7, Docker, Redis, and BullMQ**.
 
 Engineered specifically to solve the hard problems of ticket booking systems: **race conditions, temporary inventory holds, zero double-booking, idempotency, delayed expiration workers, and asynchronous background email delivery**.
-
-> 🔗 **Live Production API**: [https://high-concurrency-event-ticket-booking.onrender.com](https://high-concurrency-event-ticket-booking.onrender.com)  
-> 🏥 **Health Check**: [https://high-concurrency-event-ticket-booking.onrender.com/health](https://high-concurrency-event-ticket-booking.onrender.com/health)
 
 ---
 
